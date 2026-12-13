@@ -1,6 +1,7 @@
 with aa as ({{ records('artificial_analysis','$.data') }}),
 tracker as ({{ records('tracker_results','$.results') }}),
 api as ({{ records('api_price_index','$.models') }}),
+orows as ({{ records('openrouter','$.data') }}),
 all_scores as (
     select source, {{ j('record','$.id') }} as source_model_id,
       {{ j('record','$.name') }} as model_name, ev.key as metric,
@@ -22,6 +23,16 @@ all_scores as (
       'epoch_capabilities_index', cast(retrieved_at as varchar), {{ num('record','$.intelligence.score') }},
       null, 'https://apipriceindex.com/methodology/', retrieved_at, license, record, 'source_curated_index'
     from api
+    union all
+    -- OpenRouter supplies both price and benchmark under the same native model ID.
+    -- Scope to model (not agent/builder) arenas, one category and one snapshot.
+    select source, {{ j('record','$.id') }}, {{ j('record','$.name') }},
+      'design_arena_elo:' || {{ j('ev.value','$.category') }},
+      cast(retrieved_at as varchar), {{ num('ev.value','$.elo') }},
+      null, url, retrieved_at, license, ev.value, 'source_curated_index'
+    from orows, lateral json_each(record,'$.benchmarks.design_arena') ev
+    where {{ j('ev.value','$.arena') }} = 'models'
+      and nullif({{ j('ev.value','$.category') }}, '') is not null
     {% for arena,metric in [('arena_text','rating'),('arena_agent','score')] %}
     {% if var(arena,false) %}
     union all

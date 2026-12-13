@@ -18,7 +18,7 @@ mise run refresh
 | ソース | 取得実装 | 変換先 | 条件 |
 |---|---|---|---|
 | Models.dev v1 | JSON | offers | MIT（原著作権表示を保持） |
-| OpenRouter | JSON | offers | 再配布条件要確認 |
+| OpenRouter | JSON | offers, benchmarks (Design Arena) | 再配布条件要確認 |
 | LiteLLM | JSON | offers | データ利用条件要確認 |
 | Artificial Analysis | ページングJSON | offers, benchmarks | AA_API_KEY必須、内部利用向け |
 | Arena text / agent | Parquet | benchmarks | CC BY 4.0、比較条件未確認のためフロントから除外 |
@@ -33,6 +33,8 @@ mise run refresh
 正確なURLと規約は `sources.json` に記録。原本JSONは一度だけ保存し、マニフェストはパス・ハッシュ・来歴のみを持つ。dbtはDuckDBの read_text で原本を読み、ハッシュを検証する。取得コードの実装済みと実API疎通済みは区別する。初期版は実データに接続できていない。AAの構造は公式API文書に従う。API Price IndexのECIは公式説明に基づく `intelligence.score` の抽出を実装したが、実レスポンスによる確認は未実施。欠落はNULLとなり、coverageで確認できる。Arenaは最新Parquetのファイル名が変わる場合がある。失敗はエラー表示し、古いデータを混入しない。
 
 ## テーブル
+
+APIキーなしの比較経路はOpenRouterの `benchmarks.design_arena` と価格を同一のモデルIDで結合する。モデル部門のみ、評価カテゴリと取得時点をそろえ、ゼロ単価・有料・明示的な派生ルートを分離する。評価未掲載のモデルはフロントから除外する。OpenRouterが掲載する評価に基づく比較であり、Design Arenaの全モデルを網羅するものではない。仕様: https://github.com/OpenRouterTeam/docs/blob/main/guides/overview/models.mdx#benchmarks-object
 
 - `stg_snapshots__sources`: 取得元・取得時刻・ハッシュ・原本位置・利用条件
 - `offers`: USD/100万テキストトークン、入力・出力・キャッシュ別。料金体系の違いを保持。

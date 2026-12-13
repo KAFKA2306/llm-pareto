@@ -23,7 +23,13 @@ all_offers as (
         {{ num('record','$.pricing.completion') }} * 1000000,
         {{ num('record','$.pricing.input_cache_read') }} * 1000000,
         {{ num('record','$.pricing.input_cache_write') }} * 1000000,
-        'marketplace_listing', null, url, retrieved_at, license, record
+        case
+          when ends_with({{ j('record','$.id') }}, ':free') or
+            ({{ num('record','$.pricing.prompt') }} = 0 and {{ num('record','$.pricing.completion') }} = 0)
+            then 'marketplace_zero_price'
+          when contains({{ j('record','$.id') }}, ':') then 'marketplace_variant:' || split_part({{ j('record','$.id') }}, ':', 2)
+          else 'marketplace_listing'
+        end, null, url, retrieved_at, license, record
     from orows where json_contains(json_extract(record,'$.architecture.output_modalities'), '"text"'::json)
     union all
     select source, source_key, {{ j('record','$.litellm_provider') }}, source_key,

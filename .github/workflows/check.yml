@@ -20,6 +20,10 @@ jobs:
           import duckdb
           with duckdb.connect('data/llm_pareto.duckdb',read_only=True) as con:
               assert set(con.execute("select source_model_id from pareto_frontier where source='artificial_analysis'").fetchall()) == {('a',),('c',)}
-              assert con.execute("select input_usd_mtok,output_usd_mtok from offers where source='openrouter'").fetchone() == (1,10)
+              assert con.execute("select input_usd_mtok,output_usd_mtok from offers where source='openrouter' and source_model_id='vendor/a'").fetchone() == (1,10)
+              assert set(con.execute("select source_model_id from pareto_frontier where source='openrouter' and metric='design_arena_elo:website' and tariff='marketplace_listing'").fetchall()) == {('vendor/a',),('vendor/c',)}
+              assert set(con.execute("select source_model_id from pareto_frontier where source='openrouter' and metric='design_arena_elo:website' and tariff='marketplace_zero_price'").fetchall()) == {('vendor/a:free',)}
+              assert set(con.execute("select source_model_id from pareto_frontier where source='openrouter' and metric='design_arena_elo:gamedev'").fetchall()) == {('vendor/b',)}
+              assert con.execute("select count(*) from benchmarks where source='openrouter'").fetchone() == (5,)
               assert con.execute("select count(*) from pareto_frontier where source='api_price_index'").fetchone() == (1,)
           PY
