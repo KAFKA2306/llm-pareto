@@ -1,0 +1,32 @@
+name: llm_pareto
+version: '0.1.0'
+config-version: 2
+profile: llm_pareto
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+models:
+  llm_pareto:
+    +materialized: table
+    staging:
+      +materialized: view
+seeds:
+  llm_pareto:
+    model_aliases:
+      +column_types:
+        source: varchar
+        source_model_id: varchar
+        model_variant_id: varchar
+        evidence_url: varchar
+    subscription_plans:
+      +column_types:
+        plan_id: varchar
+        service: varchar
+        monthly_price: decimal(18,6)
+        currency: varchar
+        limit_value: decimal(18,6)
+        limit_unit: varchar
+        limit_window: varchar
+        source_url: varchar
+        observed_at: varchar

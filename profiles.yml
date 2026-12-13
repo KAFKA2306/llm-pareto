@@ -1,0 +1,7 @@
+llm_pareto:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: data/llm_pareto.duckdb
+      threads: 2

@@ -1,0 +1,8 @@
+[tools]
+uv = "latest"
+
+[tasks.refresh]
+run = '''uv run python fetch.py && uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars)" && uv run python export.py'''
+
+[tasks.check]
+run = "uv run python -m unittest discover -s tests -p 'test_*.py'"

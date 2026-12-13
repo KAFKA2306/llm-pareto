@@ -1,0 +1,25 @@
+name: Validate LLM data transformations
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run python -m unittest discover -s tests -p 'test_*.py'
+      - run: uv run python tests/smoke_fixture.py
+      - run: uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars)"
+      - run: uv run python export.py
+      - run: |
+          uv run python - <<'PY'
+          import duckdb
+          with duckdb.connect('data/llm_pareto.duckdb',read_only=True) as con:
+              assert set(con.execute("select source_model_id from pareto_frontier where source='artificial_analysis'").fetchall()) == {('a',),('c',)}
+              assert con.execute("select input_usd_mtok,output_usd_mtok from offers where source='openrouter'").fetchone() == (1,10)
+              assert con.execute("select count(*) from pareto_frontier where source='api_price_index'").fetchone() == (1,)
+          PY

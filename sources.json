@@ -1,0 +1,117 @@
+[
+  {
+    "id": "modelsdev",
+    "url": "https://models.dev/api.json",
+    "required": true,
+    "terms": "https://github.com/anomalyco/models.dev/blob/dev/LICENSE",
+    "license": "MIT (repository; retain notice)",
+    "shape": "object"
+  },
+  {
+    "id": "openrouter",
+    "url": "https://openrouter.ai/api/v1/models",
+    "required": true,
+    "terms": "https://openrouter.ai/terms",
+    "license": "redistribution not verified",
+    "shape": "data"
+  },
+  {
+    "id": "litellm",
+    "url": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+    "required": false,
+    "terms": "https://github.com/BerriAI/litellm/blob/main/LICENSE",
+    "license": "review upstream data terms",
+    "shape": "object"
+  },
+  {
+    "id": "artificial_analysis",
+    "url": "https://artificialanalysis.ai/api/v2/language/models/free",
+    "required": false,
+    "key": "AA_API_KEY",
+    "paginated": true,
+    "terms": "https://artificialanalysis.ai/data-api",
+    "license": "internal only without redistribution rights",
+    "shape": "data"
+  },
+  {
+    "id": "arena_text",
+    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/main/text/latest-00000-of-00001.parquet",
+    "required": false,
+    "format": "parquet",
+    "terms": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "arena_agent",
+    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/main/agent/latest-00000-of-00001.parquet",
+    "required": false,
+    "format": "parquet",
+    "terms": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "tracker",
+    "url": "https://alloevil.github.io/llm-benchmarks-tracker/api/v1/index.json",
+    "required": false,
+    "children": true,
+    "terms": "https://github.com/alloevil/llm-benchmarks-tracker",
+    "license": "review underlying sources",
+    "shape": "results_index"
+  },
+  {
+    "id": "api_price_index",
+    "url": "https://apipriceindex.com/api/all.json",
+    "required": false,
+    "terms": "https://apipriceindex.com/use-this-data/",
+    "license": "CC BY 4.0; credit Epoch AI for ECI",
+    "shape": "models"
+  },
+  {
+    "id": "llm_price_index",
+    "url": "https://raw.githubusercontent.com/moutsea/llm-price-index/main/data/prices.json",
+    "required": false,
+    "terms": "https://github.com/moutsea/llm-price-index",
+    "license": "review upstream data terms",
+    "shape": "any"
+  },
+  {
+    "id": "topllm_benchmarks",
+    "url": "https://topllm.dev/api/v1/benchmarks.json",
+    "required": false,
+    "terms": "https://topllm.dev/docs/api",
+    "license": "CC BY 4.0",
+    "shape": "any"
+  },
+  {
+    "id": "topllm_prices",
+    "url": "https://topllm.dev/api/v1/pricing.json",
+    "required": false,
+    "terms": "https://topllm.dev/docs/api",
+    "license": "CC BY 4.0",
+    "shape": "any"
+  },
+  {
+    "id": "llm_prices",
+    "url": "https://www.llm-prices.com/current-v1.json",
+    "required": false,
+    "terms": "https://github.com/simonw/llm-prices",
+    "license": "review upstream data terms",
+    "shape": "prices"
+  },
+  {
+    "id": "api_price_deals",
+    "url": "https://apipriceindex.com/api/deals.json",
+    "required": false,
+    "terms": "https://apipriceindex.com/use-this-data/",
+    "license": "CC BY 4.0",
+    "shape": "any"
+  },
+  {
+    "id": "modelsdev_plan_catalog",
+    "url": "https://models.dev/experimental/v2.0/api.json?include=openai-codex,openai-chatgpt,google-ai-plan",
+    "required": false,
+    "terms": "https://github.com/anomalyco/models.dev/blob/dev/LICENSE",
+    "license": "MIT (repository; retain notice)",
+    "shape": "any"
+  }
+]
