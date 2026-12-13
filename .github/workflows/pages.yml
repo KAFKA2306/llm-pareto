@@ -22,6 +22,23 @@ jobs:
       - run: uv run python fetch.py --public
       - run: uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars --public)"
       - run: uv run python export.py --public
+      - name: Validate public plots
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          out = Path('public')
+          assert {p.name for p in out.iterdir()} == {'index.html', 'pareto_frontier.json', 'subscription_terms.json'}
+          result = json.loads((out/'pareto_frontier.json').read_text())
+          assert result['data'] and result['license'] == 'https://creativecommons.org/licenses/by/4.0/'
+          assert all(r['source'] == r['benchmark_source'] == 'api_price_index' for r in result['data'])
+          page = (out/'index.html').read_text()
+          assert 'Epoch AI' in page and 'AI性能 × トークン単価' in page and '<circle class="best"' in page
+          assert '入力単価' in page and '出力単価' in page and '<table' not in page
+          plans = json.loads((out/'subscription_terms.json').read_text())
+          assert len(plans) == 10 and all(p['limit_value'] is None for p in plans if p['family'] == 'Codex')
+          print(f"Public candidates: {len(result['data'])}")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

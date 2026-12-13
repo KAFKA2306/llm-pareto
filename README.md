@@ -1,6 +1,6 @@
 # llm-pareto
 
-目的に合うAIを、無駄な費用をかけずに選ぶ。まずサブスクの月額・公表利用枠を比較し、次に従量APIの比較優位を確認する。
+目的に合うAIを、無駄な費用をかけずに選ぶ。[性能 × トークン単価の散布図](https://kafka2306.github.io/llm-pareto/)で比較する。
 
 用途ごとに性能、入力料金、出力料金を比較する。同等以上の性能で両料金が安い候補があれば、高い方を除く。性能や料金にそれぞれ強みがある候補を残す。これがパレートフロント。
 
@@ -12,7 +12,7 @@ cd llm-pareto
 mise run refresh
 ```
 
-`data/export/index.html` を開く。用途別の候補、料金、評価、根拠が見られる。JSON・Parquetは同じフォルダに出力する。Python 3.12以上、mise、uvを使用。Artificial Analysisは環境変数 `AA_API_KEY` を設定したときに取得する。
+`data/export/index.html` を開く。入力・出力単価別の散布図。点を選択するとモデル・料金・性能が見られる。青は比較優位、灰はその他。契約条件はJSONに保存する。JSON・Parquetは同じフォルダに出力する。Python 3.12以上、mise、uvを使用。Artificial Analysisは環境変数 `AA_API_KEY` を設定したときに取得する。
 
 ## 選ぶ
 
@@ -36,6 +36,8 @@ mise run refresh
 取得失敗は `data/last_attempt.json` に残す。必須ソースに失敗したら更新を止める。実データ検証: [Actions](https://github.com/KAFKA2306/llm-pareto/actions/workflows/check.yml)。
 
 ## 配布
+
+GitHub Pagesで毎日6:37（JST）に更新。検証した成果物をそのまま配信する。
 
 公開ビルドは [API Price Index](https://apipriceindex.com/use-this-data/) と [Epoch AI](https://epoch.ai/) のCC BY 4.0データのみ。出典・加工内容・取得時点を表示する。非公開ソースと混ぜない。公開ビルドはクリーンなcheckoutで実行する。
 

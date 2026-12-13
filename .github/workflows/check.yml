@@ -20,8 +20,8 @@ jobs:
           import duckdb
           from pathlib import Path
           page = Path("data/export/index.html").read_text()
-          assert "目的に合うAI" in page and "Webサイト制作" in page and "ゲーム制作" in page
-          assert "vendor/unscored" not in page and "1900" not in page
+          assert "AI性能 × トークン単価" in page and "Webサイト制作" in page and "ゲーム制作" in page
+          assert "vendor/unscored" not in page and "<circle" in page and "<table" not in page
           with duckdb.connect('data/llm_pareto.duckdb',read_only=True) as con:
               assert set(con.execute("select source_model_id from pareto_frontier where source='artificial_analysis'").fetchall()) == {('a',),('c',)}
               assert con.execute("select input_usd_mtok,output_usd_mtok from offers where source='openrouter' and source_model_id='vendor/a'").fetchone() == (1,10)
@@ -49,25 +49,4 @@ jobs:
                   n = con.execute(f"select count(*) from {table} where source='openrouter' and metric like 'design_arena_elo:%'").fetchone()[0]
                   assert n > 0, f"No Design Arena results in {table}"
                   print(f"{table}: {n} OpenRouter rows")
-          PY
-      - name: Validate redistributable public output
-        if: github.event_name != 'pull_request'
-        run: |
-          rm -rf data
-          uv run python fetch.py --public
-          uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars --public)"
-          uv run python export.py --public
-          uv run python - <<'PY'
-          import json
-          from pathlib import Path
-          out = Path('public')
-          assert {p.name for p in out.iterdir()} == {'index.html', 'pareto_frontier.json', 'subscription_terms.json'}
-          result = json.loads((out/'pareto_frontier.json').read_text())
-          assert result['data'] and result['license'] == 'https://creativecommons.org/licenses/by/4.0/'
-          assert all(r['source'] == r['benchmark_source'] == 'api_price_index' for r in result['data'])
-          page = (out/'index.html').read_text()
-          assert 'Epoch AI' in page and '毎月いくら払うか' in page and 'ChatGPT Pro 500' in page
-          plans = json.loads((out/'subscription_terms.json').read_text())
-          assert len(plans) == 10 and all(p['limit_value'] is None for p in plans if p['family'] == 'Codex')
-          print(f"Public candidates: {len(result['data'])}")
           PY
