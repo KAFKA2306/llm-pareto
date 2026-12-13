@@ -18,6 +18,10 @@ jobs:
       - run: |
           uv run python - <<'PY'
           import duckdb
+          from pathlib import Path
+          page = Path("data/export/index.html").read_text()
+          assert "目的に合うAI" in page and "Webサイト制作" in page and "ゲーム制作" in page
+          assert "vendor/unscored" not in page and "1900" not in page
           with duckdb.connect('data/llm_pareto.duckdb',read_only=True) as con:
               assert set(con.execute("select source_model_id from pareto_frontier where source='artificial_analysis'").fetchall()) == {('a',),('c',)}
               assert con.execute("select input_usd_mtok,output_usd_mtok from offers where source='openrouter' and source_model_id='vendor/a'").fetchone() == (1,10)
