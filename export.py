@@ -28,6 +28,38 @@ def main(public=False):
     print(json.dumps(variables))
 
 
+
+def subscriptions(plans):
+    e = lambda v: escape(str(v if v is not None else '非公表'))
+    money = lambda v: 'USD ' + format(float(v), 'g')
+    colors = {'OpenCode':'#107c62','Codex':'#2856a5','Antigravity':'#a14b24'}
+    plans = sorted(plans,key=lambda p: float(p['monthly_price']))
+    mx = max(float(p['monthly_price']) for p in plans)
+    parts = ['<section><h2>毎月いくら払うか</h2><p>月払いの米ドル価格。地域・税・契約期間で実際の支払額は変わる。</p>']
+    for p in plans:
+        parts.append(f'<div class="price-row"><span>{e(p["service"])}</span><div class="track"><i style="width:{100*float(p["monthly_price"])/mx:.2f}%;background:{colors[p["family"]]}"></i></div><strong>{money(p["monthly_price"])}</strong></div>')
+    parts.append('</section>')
+    for unit in sorted({p['limit_unit'] for p in plans if p['limit_value'] is not None}):
+        pts = [p for p in plans if p['limit_unit'] == unit and p['limit_value'] is not None]
+        mx = max(float(p['monthly_price']) for p in pts)
+        my = max(float(p['limit_value']) for p in pts)
+        svg = ['<svg viewBox="0 0 420 240" role="img" aria-label="月額と公表利用枠の散布図" style="width:100%;max-width:640px"><path d="M45 18V192H398" fill="none" stroke="#8b98a3"/>']
+        for i in range(5):
+            x,y = 45+i*325/4,192-i*160/4
+            svg.append(f'<path d="M45 {y}H398 M{x} 192v4" stroke="#dce3e9" fill="none"/><text x="39" y="{y+4}" text-anchor="end" font-size="10">{my*i/4:g}</text><text x="{x}" y="207" text-anchor="middle" font-size="10">{mx*i/4:g}</text>')
+        for p in pts:
+            x,y = 45+325*float(p['monthly_price'])/mx,192-160*float(p['limit_value'])/my
+            anchor = 'end' if x>220 else 'start'
+            svg.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{colors[p["family"]]}"/><text x="{x-7 if x>220 else x+7}" y="{y-9}" text-anchor="{anchor}" font-size="11">{e(p["service"])}</text>')
+        svg.append('<text x="222" y="229" text-anchor="middle" font-size="11">月額 USD</text></svg>')
+        parts.append(f'<section><h2>{e(unit)}</h2><p>同一単位だけを比較。利用量は成果数ではない。</p>{"".join(svg)}</section>')
+    parts.append('<section><h2>契約の判断材料</h2><p>Codexの現行絶対利用量は非公表。OpenCodeはモデル別上限を合算できない。Antigravity倍率は発表時点の値。</p><div class="scroll"><table><thead><tr><th>プラン</th><th>月額</th><th>更新枠</th><th>特徴</th><th>根拠</th></tr></thead><tbody>')
+    for p in plans:
+        parts.append(f'<tr><td>{e(p["service"])}</td><td>{money(p["monthly_price"])}</td><td>{e(p["limit_window"])}</td><td>{e(p["details"])}</td><td><a href="{e(p["source_url"])}">料金</a> / <a href="{e(p["limit_source_url"])}">利用条件</a><br><small>{e(p["observed_at"])}</small></td></tr>')
+    parts.append('</tbody></table></div><p><a href="subscription_terms.json">比較データ JSON</a></p></section>')
+    return ''.join(parts)
+
+
 def report(out, rows, public=False):
     """Render the dbt result, without recalculating or ranking unlike scores."""
     esc = lambda value: escape(str(value if value is not None else '不明'))
@@ -52,10 +84,12 @@ def report(out, rows, public=False):
     parts = ['''<!doctype html><html lang="ja"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LLMの選び方 | llm-pareto</title>
-<style>body{font:16px/1.65 system-ui,sans-serif;max-width:1120px;margin:auto;padding:1rem;color:#18232b;background:#f8fafc}h1{font-size:1.8rem}h2{font-size:1.25rem;margin-top:2rem}section{background:white;border:1px solid #d8e0e8;padding:1rem;margin:1rem 0;border-radius:8px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.6rem;border-bottom:1px solid #e2e8f0}th{white-space:nowrap}td:nth-child(n+2):nth-child(-n+4){text-align:right}a{color:#1759a3}small{color:#445462}summary{cursor:pointer}.scroll{overflow:auto}nav a{display:inline-block;margin:.3rem .7rem .3rem 0}code{overflow-wrap:anywhere}</style>
-<h1>目的に合うAIを、無駄な費用をかけずに選ぶ</h1>
+<style>body{font:16px/1.65 system-ui,sans-serif;max-width:1120px;margin:auto;padding:1rem;color:#18232b;background:#f8fafc}h1{font-size:1.8rem}h2{font-size:1.25rem;margin-top:2rem}section{background:white;border:1px solid #d8e0e8;padding:1rem;margin:1rem 0;border-radius:8px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.6rem;border-bottom:1px solid #e2e8f0}th{white-space:nowrap}td:nth-child(n+2):nth-child(-n+4){text-align:right}a{color:#1759a3}small{color:#445462}summary{cursor:pointer}.scroll{overflow:auto}nav a{display:inline-block;margin:.3rem .7rem .3rem 0}code{overflow-wrap:anywhere}.price-row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 85px;align-items:center;gap:.5rem;margin:.6rem 0}.track{height:15px;background:#e5eaf0;border-radius:3px}.track i{display:block;height:100%;border-radius:3px}.price-row strong{text-align:right}</style>
+<h1>目的に合うAIを、無駄な費用をかけずに選ぶ</h1><h2>どのAIサブスクを契約するか</h2>
 <p>用途を選び、性能と料金を比べる。性能・入力料金・出力料金のどれも劣らず、一つ以上で優れる別候補があれば除外します。</p>''',
         f'<p><small>価格取得：{esc(stamp)}</small></p>']
+    parts.append(subscriptions(json.loads((out/'subscription_terms.json').read_text())))
+    parts.append('<h2>従量APIを選ぶ場合</h2>')
     groups = [(key,list(items)) for key,items in groupby(sorted(rows,key=group_key),key=group_key)]
     if not groups:
         parts.append('<p>比較可能な候補がありません。取得状況と評価の対応を確認してください。</p>')
@@ -87,7 +121,7 @@ if __name__ == '__main__':
         out = ROOT/('public' if public else 'data/export')
         out.mkdir(parents=True,exist_ok=not public)
         with duckdb.connect(str(ROOT/'data/llm_pareto.duckdb'),read_only=True) as con:
-            tables = ('pareto_frontier',) if public else ('offers','benchmarks','comparable_offers','pareto_frontier','pareto_by_axis','coverage','subscription_terms')
+            tables = ('pareto_frontier','subscription_terms') if public else ('offers','benchmarks','comparable_offers','pareto_frontier','pareto_by_axis','coverage','subscription_terms')
             for table in tables:
                 for fmt in ('json',) if public else ('parquet','json'):
                     path = out/f'{table}.{fmt}'

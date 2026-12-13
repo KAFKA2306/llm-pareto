@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "installCommand": "python3 -m pip install --user uv",
-  "buildCommand": "python3 -m uv run python fetch.py --public && python3 -m uv run dbt build --profiles-dir . --vars \"$(python3 -m uv run python export.py --vars --public)\" && python3 -m uv run python export.py --public",
+  "installCommand": "curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=\"$HOME/.local/bin\" sh",
+  "buildCommand": "$HOME/.local/bin/uv run python fetch.py --public && $HOME/.local/bin/uv run dbt build --profiles-dir . --vars \"$($HOME/.local/bin/uv run python export.py --vars --public)\" && $HOME/.local/bin/uv run python export.py --public",
   "outputDirectory": "public"
 }

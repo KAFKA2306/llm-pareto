@@ -30,3 +30,6 @@ seeds:
         limit_window: varchar
         source_url: varchar
         observed_at: varchar
+        family: varchar
+        details: varchar
+        limit_source_url: varchar

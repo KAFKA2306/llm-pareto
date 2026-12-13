@@ -1,6 +1,6 @@
 # llm-pareto
 
-目的に合うAIを、無駄な費用をかけずに選ぶ。
+目的に合うAIを、無駄な費用をかけずに選ぶ。まずサブスクの月額・公表利用枠を比較し、次に従量APIの比較優位を確認する。
 
 用途ごとに性能、入力料金、出力料金を比較する。同等以上の性能で両料金が安い候補があれば、高い方を除く。性能や料金にそれぞれ強みがある候補を残す。これがパレートフロント。
 
@@ -45,6 +45,6 @@ uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars --pub
 uv run python export.py --public
 ```
 
-出力は `public/index.html` と `public/pareto_frontier.json`。他の取得データは公開しない。非公開リポジトリの定期更新は6時間ごと、出力保持は7日。永続履歴はローカルで保存する。
+出力は `public/index.html`、`public/pareto_frontier.json`、`public/subscription_terms.json`。サブスクの料金・枠は公式資料を参照した手動シードで、確認日は更新時に書き換えない。他の取得データは公開しない。非公開リポジトリの定期更新は6時間ごと、出力保持は7日。永続履歴はローカルで保存する。
 
 `mise run check` で取得・比較のテストを実行する。

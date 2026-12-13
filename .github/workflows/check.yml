@@ -61,10 +61,13 @@ jobs:
           import json
           from pathlib import Path
           out = Path('public')
-          assert {p.name for p in out.iterdir()} == {'index.html', 'pareto_frontier.json'}
+          assert {p.name for p in out.iterdir()} == {'index.html', 'pareto_frontier.json', 'subscription_terms.json'}
           result = json.loads((out/'pareto_frontier.json').read_text())
           assert result['data'] and result['license'] == 'https://creativecommons.org/licenses/by/4.0/'
           assert all(r['source'] == r['benchmark_source'] == 'api_price_index' for r in result['data'])
-          assert 'Epoch AI' in (out/'index.html').read_text()
+          page = (out/'index.html').read_text()
+          assert 'Epoch AI' in page and '毎月いくら払うか' in page and 'ChatGPT Pro 500' in page
+          plans = json.loads((out/'subscription_terms.json').read_text())
+          assert len(plans) == 10 and all(p['limit_value'] is None for p in plans if p['family'] == 'Codex')
           print(f"Public candidates: {len(result['data'])}")
           PY

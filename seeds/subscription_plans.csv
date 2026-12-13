@@ -1,7 +1,11 @@
-plan_id,service,monthly_price,currency,limit_value,limit_unit,limit_window,source_url,observed_at
-opencode-go,OpenCode Go,10,USD,,,,https://opencode.ai/docs/console/go,2026-12-13
-opencode-go-plus,OpenCode Go Plus,40,USD,,,,https://opencode.ai/docs/console/go,2026-12-13
-codex-pro-100,ChatGPT Pro (Codex),100,USD,,,,https://chatgpt.com/ja-JP/codex/pricing/,2026-12-13
-codex-pro-200,ChatGPT Pro (Codex),200,USD,,,,https://chatgpt.com/ja-JP/codex/pricing/,2026-12-13
-antigravity-pro,Google AI Pro (Antigravity),,,,,,https://antigravity.google/docs/plans/,2026-12-13
-antigravity-ultra,Google AI Ultra (Antigravity),,,,,,https://antigravity.google/docs/plans/,2026-12-13
+plan_id,service,monthly_price,currency,limit_value,limit_unit,limit_window,source_url,observed_at,family,details,limit_source_url
+"opencode-go","OpenCode Go","10","USD","15","Kimi K3の月間利用額 (USD)","月間共有枠","https://opencode.ai/console/go","2026-12-13","OpenCode","Kimi K3・GPT-5.6 Luna等。3/6/12か月契約で5/7.5/10%割引。","https://opencode.ai/docs/console/go"
+"opencode-go-plus","OpenCode Go Plus","40","USD","60","Kimi K3の月間利用額 (USD)","月間共有枠","https://opencode.ai/console/go","2026-12-13","OpenCode","同じモデル群。3/6/12か月契約で5/7.5/10%割引。","https://opencode.ai/docs/console/go"
+"codex-plus","ChatGPT Plus","20","USD","","","5時間・週間","https://developers.openai.com/codex/pricing/","2026-12-13","Codex","Work/Codex共有枠。","https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex"
+"codex-pro-100","ChatGPT Pro 100","100","USD","","","週間","https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers","2026-12-13","Codex","増枠後の絶対量は非公表。","https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex"
+"codex-pro-200","ChatGPT Pro 200","200","USD","","","週間","https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers","2026-12-13","Codex","Pro 100より大きい枠。GPT-6.2 Sol Ultrafast。","https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex"
+"codex-pro-500","ChatGPT Pro 500","500","USD","","","週間","https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers","2026-12-13","Codex","Pro最大枠。Ultrafast対応。","https://help.openai.com/en/articles/20001516-managing-usage-with-gpt-6-astra-in-work-and-codex"
+"antigravity-free","Antigravity Free","0","USD","","","週間","https://antigravity.google/pricing/","2026-12-13","Antigravity","基本枠。","https://antigravity.google/docs/plans/"
+"antigravity-pro","Google AI Pro","19.99","USD","1","Antigravity Pro比 (2026-05発表)","5時間・週間","https://one.google.com/about/google-ai-plans/","2026-12-13","Antigravity","Gemini 4 Neonへのアクセス。","https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/"
+"antigravity-ultra-5x","Google AI Ultra 5x","99.99","USD","5","Antigravity Pro比 (2026-05発表)","5時間・週間","https://one.google.com/about/google-ai-plans/","2026-12-13","Antigravity","Gemini 4 Carbon・Neonへのアクセス。","https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/"
+"antigravity-ultra","Google AI Ultra 20x","200","USD","20","Antigravity Pro比 (2026-05発表)","5時間・週間","https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/","2026-05-19","Antigravity","発表価格。現在の購入画面で確認。","https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/"
