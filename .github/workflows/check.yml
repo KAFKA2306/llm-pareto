@@ -27,3 +27,22 @@ jobs:
               assert con.execute("select count(*) from benchmarks where source='openrouter'").fetchone() == (5,)
               assert con.execute("select count(*) from pareto_frontier where source='api_price_index'").fetchone() == (1,)
           PY
+      - name: Validate live public catalogs (no data upload)
+        if: github.event_name != 'pull_request'
+        run: |
+          uv run python fetch.py --sources modelsdev openrouter
+          cp data/snapshots/*/manifest.ndjson data/latest.ndjson
+          uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars)"
+          uv run python export.py
+          uv run python - <<'PY'
+          import duckdb
+          with duckdb.connect('data/llm_pareto.duckdb',read_only=True) as con:
+              for source in ('modelsdev', 'openrouter'):
+                  n = con.execute("select count(*) from offers where source=?", [source]).fetchone()[0]
+                  assert n > 0, f"No prices from {source}"
+                  print(f"{source}: {n} price rows")
+              for table in ('benchmarks', 'comparable_offers', 'pareto_frontier'):
+                  n = con.execute(f"select count(*) from {table} where source='openrouter' and metric like 'design_arena_elo:%'").fetchone()[0]
+                  assert n > 0, f"No Design Arena results in {table}"
+                  print(f"{table}: {n} OpenRouter rows")
+          PY

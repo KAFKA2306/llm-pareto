@@ -30,7 +30,7 @@ mise run refresh
 | API Price Index deals | JSON | 原本のみ | 割引期限・価格を別途検証 |
 | Models.dev v2 plan catalog | JSON | 原本のみ | 実データ構造要確認 |
 
-正確なURLと規約は `sources.json` に記録。原本JSONは一度だけ保存し、マニフェストはパス・ハッシュ・来歴のみを持つ。dbtはDuckDBの read_text で原本を読み、ハッシュを検証する。取得コードの実装済みと実API疎通済みは区別する。初期版は実データに接続できていない。AAの構造は公式API文書に従う。API Price IndexのECIは公式説明に基づく `intelligence.score` の抽出を実装したが、実レスポンスによる確認は未実施。欠落はNULLとなり、coverageで確認できる。Arenaは最新Parquetのファイル名が変わる場合がある。失敗はエラー表示し、古いデータを混入しない。
+正確なURLと規約は `sources.json` に記録。原本JSONは一度だけ保存し、マニフェストはパス・ハッシュ・来歴のみを持つ。dbtはDuckDBの read_text で原本を読み、ハッシュを検証する。取得コードの実装済みと実API疎通済みは区別する。公開APIの実レスポンスでOpenRouterのDesign Arenaフィールドを確認した。実データの変換成否はActionsの実行結果を参照する。AAの構造は公式API文書に従う。API Price IndexのECIは公式説明に基づく `intelligence.score` の抽出を実装したが、実レスポンスによる確認は未実施。欠落はNULLとなり、coverageで確認できる。Arenaは最新Parquetのファイル名が変わる場合がある。失敗はエラー表示し、古いデータを混入しない。
 
 ## テーブル
 
@@ -63,6 +63,6 @@ APIキーなしの比較経路はOpenRouterの `benchmarks.design_arena` と価�
 mise run check
 ```
 
-原本とハッシュの一致、取得失敗、無効レスポンス、ソース定義、SQLによる支配関係を検査する。CIは別途合成フィクスチャで `dbt build` とParquet/JSON出力まで確認する。合成データは実測値ではない。初期実装のローカル環境ではネットワークとdbtが利用できなかったため、実データによる検証は未実行。
+原本とハッシュの一致、取得失敗、無効レスポンス、ソース定義、SQLによる支配関係を検査する。CIは別途合成フィクスチャで `dbt build` とParquet/JSON出力まで確認する。合成データは実測値ではない。mainへのpushと手動実行ではModels.dev・OpenRouterの実APIを使い、価格・評価・比較可能な候補・パレート結果が空でないことも確認する。公開ログに残すのは件数と成否のみで、取得データ・出力ファイルはアップロードしない。検証結果: https://github.com/KAFKA2306/llm-pareto/actions/workflows/check.yml
 
 非公開リポジトリで定期取得を使う場合は、GitHub Actionsのリポジトリシークレットに必要に応じて `AA_API_KEY` を設定。CI成功を確認してから手動refreshを実行する。
