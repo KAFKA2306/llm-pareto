@@ -1,4 +1,4 @@
-with expected as (select unnest(['modelsdev','openrouter']) as source)
+with expected as (select unnest([{% if var('public_only', false) %}'api_price_index'{% else %}'modelsdev','openrouter'{% endif %}]) as source)
 select source from expected where source not in (select source from {{ ref('stg_snapshots__sources') }})
 
 union all

@@ -50,3 +50,21 @@ jobs:
                   assert n > 0, f"No Design Arena results in {table}"
                   print(f"{table}: {n} OpenRouter rows")
           PY
+      - name: Validate redistributable public output
+        if: github.event_name != 'pull_request'
+        run: |
+          rm -rf data
+          uv run python fetch.py --public
+          uv run dbt build --profiles-dir . --vars "$(uv run python export.py --vars --public)"
+          uv run python export.py --public
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          out = Path('public')
+          assert {p.name for p in out.iterdir()} == {'index.html', 'pareto_frontier.json'}
+          result = json.loads((out/'pareto_frontier.json').read_text())
+          assert result['data'] and result['license'] == 'https://creativecommons.org/licenses/by/4.0/'
+          assert all(r['source'] == r['benchmark_source'] == 'api_price_index' for r in result['data'])
+          assert 'Epoch AI' in (out/'index.html').read_text()
+          print(f"Public candidates: {len(result['data'])}")
+          PY

@@ -92,13 +92,20 @@ def collect(spec, folder, stamp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources', nargs='+', help='diagnostic subset; never replaces the full latest dataset')
+    parser.add_argument('--public', action='store_true', help='collect only the redistribution-licensed source in a clean checkout')
     args = parser.parse_args()
+    if args.public and (args.sources or (ROOT/'data/latest.ndjson').exists()):
+        parser.error('--public requires a clean checkout and no --sources')
     specs = json.loads((ROOT / 'sources.json').read_text())
     if args.sources:
         unknown = set(args.sources) - {s['id'] for s in specs}
         if unknown:
             parser.error(f'unknown sources: {sorted(unknown)}')
         specs = [s for s in specs if s['id'] in args.sources]
+    elif args.public:
+        specs = [s for s in specs if s['id'] == 'api_price_index']
+    else:
+        specs = [s for s in specs if not s.get('diagnostic_only')]
     stamp = datetime.now(timezone.utc).isoformat()
     folder = ROOT / 'data' / 'snapshots' / stamp.replace(':', '').replace('+', '_')
     with ThreadPoolExecutor(max_workers=4) as pool:

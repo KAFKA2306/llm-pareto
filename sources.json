@@ -72,7 +72,8 @@
     "required": false,
     "terms": "https://github.com/moutsea/llm-price-index",
     "license": "review upstream data terms",
-    "shape": "any"
+    "shape": "any",
+    "diagnostic_only": true
   },
   {
     "id": "topllm_benchmarks",
@@ -80,7 +81,8 @@
     "required": false,
     "terms": "https://topllm.dev/docs/api",
     "license": "CC BY 4.0",
-    "shape": "any"
+    "shape": "any",
+    "diagnostic_only": true
   },
   {
     "id": "topllm_prices",
@@ -88,7 +90,8 @@
     "required": false,
     "terms": "https://topllm.dev/docs/api",
     "license": "CC BY 4.0",
-    "shape": "any"
+    "shape": "any",
+    "diagnostic_only": true
   },
   {
     "id": "llm_prices",
@@ -104,7 +107,8 @@
     "required": false,
     "terms": "https://apipriceindex.com/use-this-data/",
     "license": "CC BY 4.0",
-    "shape": "any"
+    "shape": "any",
+    "diagnostic_only": true
   },
   {
     "id": "modelsdev_plan_catalog",
@@ -112,6 +116,7 @@
     "required": false,
     "terms": "https://github.com/anomalyco/models.dev/blob/dev/LICENSE",
     "license": "MIT (repository; retain notice)",
-    "shape": "any"
+    "shape": "any",
+    "diagnostic_only": true
   }
 ]
